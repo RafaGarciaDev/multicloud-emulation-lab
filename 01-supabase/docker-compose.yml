@@ -1,0 +1,27 @@
+name: multicloud-supabase
+
+# Este arquivo é combinado com o docker-compose.yml oficial clonado pelo
+# Deploy.ps1: docker compose -f supabase/docker/docker-compose.yml -f docker-compose.yml up -d
+# Ele só ajusta rede/portas para conversar com as etapas seguintes (02-04).
+
+networks:
+  multicloud_net:
+    name: multicloud_net
+    driver: bridge
+
+services:
+  kong:
+    networks:
+      - multicloud_net
+
+  auth:
+    networks:
+      - multicloud_net
+
+  storage:
+    networks:
+      - multicloud_net
+
+  db:
+    networks:
+      - multicloud_net
