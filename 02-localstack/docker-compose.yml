@@ -1,0 +1,33 @@
+name: multicloud-localstack
+
+networks:
+  multicloud_net:
+    external: true
+
+services:
+  localstack:
+    container_name: multicloud-localstack
+    image: localstack/localstack:2026.03.0
+    ports:
+      - "127.0.0.1:4566:4566"
+      - "127.0.0.1:4510-4559:4510-4559"
+    environment:
+      - LOCALSTACK_AUTH_TOKEN=${LOCALSTACK_AUTH_TOKEN}
+      - SERVICES=s3,sqs,sns,dynamodb,lambda,iam,secretsmanager
+      - PERSISTENCE=1
+    volumes:
+      - localstack_data:/var/lib/localstack
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./init:/etc/localstack/init/ready.d
+    networks:
+      - multicloud_net
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:4566/_localstack/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+
+volumes:
+  localstack_data:
