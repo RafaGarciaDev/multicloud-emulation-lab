@@ -1,0 +1,49 @@
+name: Validação estática do lab
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate-compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validar sintaxe de todos os docker-compose.yml
+        run: |
+          for f in $(find . -name "docker-compose.yml"); do
+            echo "Validando $f"
+            docker compose -f "$f" config -q || exit 1
+          done
+
+  validate-powershell:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar PSScriptAnalyzer
+        shell: pwsh
+        run: Install-Module -Name PSScriptAnalyzer -Force -Scope CurrentUser
+      - name: Rodar lint em todos os scripts .ps1
+        shell: pwsh
+        run: |
+          $results = Get-ChildItem -Recurse -Filter "*.ps1" | ForEach-Object {
+            Invoke-ScriptAnalyzer -Path $_.FullName -Severity Error
+          }
+          if ($results) {
+            $results | Format-Table -AutoSize
+            throw "PSScriptAnalyzer encontrou erros."
+          }
+
+  validate-terraform:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - name: terraform fmt -check
+        run: terraform -chdir=07-diferenciacao-iac/infra fmt -check
+      - name: terraform validate
+        run: |
+          terraform -chdir=07-diferenciacao-iac/infra init -backend=false
+          terraform -chdir=07-diferenciacao-iac/infra validate
