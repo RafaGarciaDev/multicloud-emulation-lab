@@ -1,0 +1,33 @@
+# Segredos e configs locais
+.env
+*.env
+**/certs/
+**/secrets/
+01-supabase/supabase/docker/.env
+
+# Dados persistentes de containers
+**/data/
+**/volumes/
+*.log
+06-sustentacao/backups/*.sql
+
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.backup
+
+# Repos clonados por script
+01-supabase/supabase/
+
+# PowerShell
+*.ps1xml.bak
+
+# SO / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Resultados de testes
+TestResults/
+*.trx
