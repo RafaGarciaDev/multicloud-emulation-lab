@@ -10,6 +10,10 @@ networks:
     driver: bridge
 
 services:
+  studio:
+    networks:
+      - multicloud_net
+
   kong:
     networks:
       - multicloud_net
@@ -18,10 +22,34 @@ services:
     networks:
       - multicloud_net
 
+  rest:
+    networks:
+      - multicloud_net
+
+  realtime:
+    networks:
+      - multicloud_net
+
   storage:
     networks:
       - multicloud_net
 
+  imgproxy:
+    networks:
+      - multicloud_net
+
+  meta:
+    networks:
+      - multicloud_net
+
+  functions:
+    networks:
+      - multicloud_net
+
   db:
+    networks:
+      - multicloud_net
+
+  supavisor:
     networks:
       - multicloud_net
