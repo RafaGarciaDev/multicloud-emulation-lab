@@ -8,9 +8,12 @@ services:
   localcloud:
     container_name: multicloud-localcloud
     image: jaysen2apache/localcloud
+    platform: linux/arm64
     mem_limit: 4g
+    environment:
+      - LOCALCLOUD_ENABLE_LOCAL_PROXY=true
     ports:
-      - "8080:8080"    # console + várias APIs REST/gRPC
+      - "8090:8080"    # console + várias APIs REST/gRPC (8080 no host conflita com cyberlab-zabbix-web)
       - "4443:4443"    # Cloud Storage
       - "8085:8085"    # Pub/Sub
       - "8086:8086"    # Firestore

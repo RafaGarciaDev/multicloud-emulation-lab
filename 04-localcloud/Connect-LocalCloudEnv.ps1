@@ -7,7 +7,7 @@
 . "$PSScriptRoot/../scripts/Common.ps1"
 
 Write-Step "Lendo variáveis de ambiente do LocalCloud"
-$envJson = Invoke-RestMethod "http://localhost:8080/_localcloud/env?format=json"
+$envJson = Invoke-RestMethod "http://localhost:8090/_localcloud/env?format=json"
 foreach ($prop in $envJson.PSObject.Properties) {
     Set-Item -Path "Env:$($prop.Name)" -Value $prop.Value
 }

@@ -11,8 +11,8 @@ Describe "Etapa 04 - LocalCloud (emulador GCP)" {
     }
 
     Context "Serviço" {
-        It "Console de saúde responde em http://localhost:8080" {
-            Wait-ForHttp -Url "http://localhost:8080" -TimeoutSeconds 30 | Should -BeTrue
+        It "Console de saúde responde em http://localhost:8090" {
+            Wait-ForHttp -Url "http://localhost:8090" -TimeoutSeconds 30 | Should -BeTrue
         }
     }
 
