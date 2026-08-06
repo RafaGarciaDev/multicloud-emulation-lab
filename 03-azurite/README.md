@@ -18,10 +18,11 @@ Acesse: `Test-NetConnection -ComputerName localhost -Port 10000` (Blob) deve ret
 Invoke-Pester ./tests/Azurite.Tests.ps1 -Output Detailed
 ```
 
-## Write-up (preencha após validar)
+## Write-up
 
-- **Técnica/conceito demonstrado:** emulação de Azure Storage (Blob/Queue/Table), automação via Azure CLI containerizado
-- **Evidência:** `az storage container list` mostrando `uploads` e `backups`
+- **Técnica/conceito demonstrado:** emulação de Azure Storage (Blob/Queue), automação via Azure CLI containerizado
+- **Evidência (validado 2026-08-04/06):** 4/4 testes Pester passando — Blob (`:10000`) e Queue (`:10001`) respondendo, containers `uploads`/`backups` confirmados
+- **Bug real corrigido** (achado só ao rodar a suíte completa da Etapa 08, não na validação isolada original): o teste que confirma `uploads`/`backups` checava apenas a ausência da palavra "ERROR" no `docker compose logs azurite-init` — comando que nem rodava direito fora da pasta da etapa (sem contexto de compose válido) e, mesmo rodando, nunca teria validado de fato que os containers existem. Trocado por uma consulta real via Azure CLI (`az storage container list`) contra o próprio Azurite.
 - **Limitação observada:** Azurite não emula todo o Azure — só a camada de Storage; outros serviços (Functions, Cosmos DB) não têm equivalente local oficial da Microsoft
 
 ## Próxima etapa

@@ -37,11 +37,13 @@ Prometheus + Grafana + cAdvisor para métricas de containers, complementando os 
 Invoke-Pester ./tests/Diferenciacao.Tests.ps1 -Output Detailed
 ```
 
-## Write-up (preencha após validar)
+## Write-up
 
-- **Técnica/conceito demonstrado:** IaC testável (Terraform + tflocal + Terratest), scan de segurança shift-left (Checkov)
-- **Evidência:** output do `tflocal apply` + relatório do Checkov sem findings críticos
-- **Limitação observada:** `tflocal` cobre só os serviços habilitados no `SERVICES=` do LocalStack (Etapa 2) — amplie a lista se seu Terraform referenciar outros serviços
+- **Técnica/conceito demonstrado:** IaC testável (Terraform + tflocal), scan de segurança shift-left (Checkov)
+- **Evidência (validado 2026-08-06):** `tflocal apply` provisionou de verdade o bucket `app-terraform-bucket` com versionamento no LocalStack (reproduzido 2x — a segunda vez deu "No changes", confirmando idempotência); Checkov: **6 passou / 6 falhou** — os 6 que falharam são hardening não-crítico (KMS, access logging, replication cross-region, public access block, lifecycle, event notifications), esperado num bucket de laboratório; nenhum finding crítico (ACL pública, chave hard-coded — esses passaram); 2/2 testes Pester passando
+- **Pré-requisitos novos instalados nesta sessão:** Terraform 1.15.8 (winget) e `terraform-local`/tflocal 0.26.0 (pip) — não existiam antes na máquina
+- **Bug real corrigido:** o script imprimia `[OK]` no final sem checar exit code de nada (nem `tflocal apply`, nem Checkov) — agora falha de verdade se o apply quebrar, e não deixa o exit code do Checkov (sempre 1 quando há qualquer finding, mesmo hardening não-crítico) vazar como falha do script inteiro
+- **Limitação observada:** `tflocal` cobre só os serviços habilitados no `SERVICES=` do LocalStack (Etapa 2); Conftest/OPA ficou só como ideia de extensão, não implementado (ver nota acima)
 
 ## Próxima etapa
 

@@ -49,10 +49,16 @@ Emuladores locais **não** oferecem HA real. O que dá para demonstrar com integ
 Invoke-Pester ./tests/Sustentacao.Tests.ps1 -Output Detailed
 ```
 
-## Write-up (preencha após validar)
+## Write-up
 
-- **Técnica/conceito demonstrado:** backup/restore de banco, snapshot versionável de infraestrutura emulada, observabilidade básica
-- **Evidência:** restaurar um dump em container limpo reproduzindo os dados corretamente
+- **Técnica/conceito demonstrado:** backup/restore de banco, versionamento de bucket, health-check de todos os serviços
+- **Evidência (validado 2026-08-06):** tabela `teste_lab` com dado inserido antes do backup sobreviveu ao ciclo dump → drop → restore, confirmado consultando o banco depois; bucket `app-data` com versionamento `Enabled`; 5/6 testes Pester passando (a 6ª falha é a limitação conhecida do LocalCloud, não um bug — ver Etapa 04)
+- **Bugs reais corrigidos** (primeira vez que esta etapa rodou de ponta a ponta):
+  1. **A ordem do script de backup/restore estava invertida** — o dump acontecia *antes* de criar a tabela de teste, então o teste "passava" sem o backup proteger nada de verdade (a tabela sobrevivia só porque nunca era tocada pelo restore). Reordenado para criar+inserir dado → backup → drop → restore.
+  2. Health check da Auth não enviava o header `apikey` exigido pelo Kong (401 sem ele)
+  3. LocalCloud checado na porta `8080` (na verdade `cyberlab-zabbix-web` nesta máquina) em vez da `8090` remapeada na Etapa 04
+  4. `docker compose exec -T db` sem contexto de compose válido → trocado por `docker exec supabase-db`
+- **Armadilha real documentada:** o usuário `postgres` no Supabase self-hosted **não é superuser de verdade** (vários objetos do sistema pertencem a `supabase_admin`) — os erros `permission denied`/`must be owner` que aparecem durante o restore são esperados e tolerados por `--if-exists`, não indicam falha
 - **Limitação observada:** HA simulada via `restart policy`, não HA real (ver seção 5)
 
 ## Próxima etapa

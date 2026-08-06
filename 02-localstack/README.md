@@ -23,11 +23,12 @@ Acesse: http://localhost:4566/_localstack/health
 Invoke-Pester ./tests/LocalStack.Tests.ps1 -Output Detailed
 ```
 
-## Write-up (preencha após validar)
+## Write-up
 
-- **Técnica/conceito demonstrado:** emulação de ecossistema cloud completo (S3, DynamoDB, SQS, IAM), versionamento de bucket
-- **Evidência:** `awslocal s3 ls` mostrando o bucket seed + print do health endpoint
-- **Limitação observada:** LocalStack Community não reproduz 100% o comportamento de IAM/quotas da AWS real (algumas validações são simplificadas) — mencione isso no write-up
+- **Técnica/conceito demonstrado:** emulação de ecossistema cloud completo (S3, DynamoDB, SQS, IAM), seed automatizado via init hooks
+- **Evidência (validado 2026-08-04):** 4/4 testes Pester passando — bucket S3 `app-data`, tabela DynamoDB `users` e fila SQS `jobs` criados pelo seed, health endpoint respondendo
+- **Sem bugs de scaffold nesta etapa** — só pré-requisitos externos: AWS CLI instalado + credenciais dummy obrigatórias mesmo contra o emulador (`aws configure set aws_access_key_id test` / `secret_access_key test` / `region us-east-1`) e `LOCALSTACK_AUTH_TOKEN` de uma conta free (Hobby) desde a mudança de licenciamento de 2026
+- **Limitação observada:** LocalStack Community não reproduz 100% o comportamento de IAM/quotas da AWS real (algumas validações são simplificadas)
 
 ## Próxima etapa
 

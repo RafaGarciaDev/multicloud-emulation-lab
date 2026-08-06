@@ -23,11 +23,15 @@ Acesse:
 Invoke-Pester ./tests/Supabase.Tests.ps1 -Output Detailed
 ```
 
-## Write-up (preencha após validar)
+## Write-up
 
-- **Técnica/conceito demonstrado:** orquestração de backend multi-serviço (BaaS self-hosted), Auth/RLS, gateway API (Kong)
-- **Evidência:** print do Supabase Studio + `Invoke-RestMethod` retornando `status: ok`
-- **Limitação observada:** segredos default do `.env.example` **nunca** devem ir para produção — documente que você gerou os seus próprios (`JWT_SECRET`, `ANON_KEY`, `SERVICE_ROLE_KEY`)
+- **Técnica/conceito demonstrado:** orquestração de backend multi-serviço (BaaS self-hosted, 11 containers), Auth, gateway API (Kong)
+- **Evidência (validado 2026-08-04/06):** 3/3 testes Pester passando — Kong responde em `:8000`, `/auth/v1/health` retorna `name: GoTrue`, rede `multicloud_net` existe
+- **Bugs reais corrigidos** (scaffold nunca antes executado):
+  1. Override de rede só cobria `kong`/`auth`/`storage`/`db` — declarar `networks:` num override *substitui* a rede padrão do serviço em vez de somar, então `db` ficava isolado dos outros 7 serviços (rest, pooler, realtime, meta, studio, edge-functions, imgproxy). Corrigido colocando os 11 serviços na mesma rede.
+  2. Porta `5432` conflitava com outro projeto na mesma máquina — resolvido com `POSTGRES_PORT=5433` no `.env` clonado (a mesma variável afeta host e conexões internas, então basta trocar uma vez).
+  3. Testes desatualizados vs. versão atual: Kong hoje exige header `apikey` em toda rota (inclusive `/auth/v1/health`), e GoTrue ≥ v2.189 não retorna mais campo `status` no `/health` (retorna `name`/`version`).
+- **Limitação observada:** segredos default do `.env.example` **nunca** devem ir para produção — os deste lab são os gerados na clonagem local, isolados no `.gitignore`
 
 ## Próxima etapa
 

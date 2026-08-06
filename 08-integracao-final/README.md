@@ -14,11 +14,11 @@ cd ..
 
 ## Checklist de encerramento por etapa (repita para 01-07)
 
-- [ ] Serviço no ar e evidenciado (log/print/health check)
-- [ ] Testes Pester da etapa passando
-- [ ] Write-up da etapa preenchido
-- [ ] Commit + squash-merge + tag no git (ver [Etapa 9](../GIT_WORKFLOW.md))
-- [ ] Screenshot salvo em `docs/evidencias/` (crie essa pasta) pro README principal
+- [x] Serviço no ar e evidenciado (log/print/health check) — todas as etapas 01-07, ver write-up de cada uma
+- [x] Testes Pester da etapa passando — suíte completa (`Test-Lab.ps1 -Stage all`): 25 passando, 4 falhando (limitação documentada do LocalCloud), 1 pulado
+- [x] Write-up da etapa preenchido — 01, 02, 03, 05, 06, 07 preenchidos nesta sessão (2026-08-06); 04 já estava
+- [x] Commit + tag no git (ver [Etapa 9](../GIT_WORKFLOW.md)) — 10 tags `v0.1` a `v1.0`, CI verde (3/3 jobs) desde 2026-08-06
+- [ ] Screenshot salvo em `docs/evidencias/` pro README principal — diagrama de arquitetura adicionado; screenshots de dashboards ficam a critério de quem publica
 
 ## Relatório consolidado (opcional, mas recomendado)
 

@@ -52,11 +52,17 @@ O LocalCloud já sobe com dados de exemplo semeados automaticamente (bucket, tó
 Invoke-Pester ./tests/Integracao.Tests.ps1 -Output Detailed
 ```
 
-## Write-up (preencha após validar)
+## Write-up
 
-- **Técnica/conceito demonstrado:** integração cruzada entre serviços emulados (Supabase Storage → S3 LocalStack), init hooks, seed automatizado
-- **Evidência:** upload de um arquivo via Supabase Storage API aparecendo como objeto no bucket `app-data` do LocalStack
-- **Limitação observada:** nem todo backend de Storage de terceiros é 100% compatível com todas as features do Supabase Storage (ex.: transformações de imagem); documente quais features testou
+- **Técnica/conceito demonstrado:** integração cruzada real entre serviços emulados (Supabase Storage → S3 LocalStack), init hooks, seed automatizado
+- **Evidência (validado 2026-08-06):** upload de `integration-test.txt` via API do Supabase Storage confirmado como objeto real dentro do bucket `app-data` do LocalStack (`aws s3 ls --recursive`); 5/5 testes Pester passando
+- **Bugs reais corrigidos** (primeira vez que esta etapa rodou de ponta a ponta):
+  1. README citava variáveis erradas (`STORAGE_S3_*` não existe no storage-api v1.60.4; o certo é `GLOBAL_S3_*`)
+  2. Faltava o bucket **lógico** `app-data` no próprio Supabase Storage — ele mantém seu próprio registro no Postgres, o bucket S3 físico existir no LocalStack não basta
+  3. `Test-Integration.ps1` e o teste Pester usavam `docker compose exec` sem contexto de compose válido na pasta da etapa → trocado por `docker exec` com nome fixo do container
+  4. Faltava `--recursive` no `s3 ls`: o storage-api aninha a chave do objeto como `{tenant}/{bucket}/{objeto}/{uuid}`, não aparece numa listagem rasa
+  5. O script não validava o resultado real do upload — imprimia `[OK]` mesmo quando a integração falhava
+- **Limitação observada:** nem todo backend de Storage de terceiros é 100% compatível com todas as features do Supabase Storage (ex.: transformações de imagem, que dependem do backend nativo) — não testado neste lab
 
 ## Próxima etapa
 
