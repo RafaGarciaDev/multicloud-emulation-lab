@@ -13,7 +13,9 @@ tflocal init
 tflocal apply
 ```
 
-Combine com o **Terraform Test Framework** (nativo, 1.6+) ou **Terratest** (Go) para validar a infraestrutura provisionada. Adicione **Checkov** (scan de segurança) e **Conftest/OPA** (policies, ex.: "buckets devem começar com `app-`", "versioning obrigatório") para um pipeline "shift-left" completo.
+Combine com o **Terraform Test Framework** (nativo, 1.6+) ou **Terratest** (Go) para validar a infraestrutura provisionada. Este lab usa **Checkov** (scan de segurança, ver `Invoke-TerraformValidation.ps1`) como camada shift-left.
+
+> **Não implementado:** Conftest/OPA (policies customizadas, ex. "buckets devem começar com `app-`", "versioning obrigatório") ficou só como ideia de extensão — chegou a existir um `infra/policy/versioning.rego` órfão (nunca executado por nenhum script) que foi removido por não corresponder a nada de verdade. Se for implementar depois, adicionar `conftest test --policy infra/policy infra/plan.json` ao `Invoke-TerraformValidation.ps1` após o `tflocal apply`.
 
 ## 2. CI/CD com GitHub Actions
 
