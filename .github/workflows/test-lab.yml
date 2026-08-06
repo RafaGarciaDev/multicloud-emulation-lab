@@ -13,7 +13,12 @@ jobs:
       - uses: actions/checkout@v4
       - name: Validar sintaxe de todos os docker-compose.yml
         run: |
-          for f in $(find . -name "docker-compose.yml"); do
+          # 01-supabase/docker-compose.yml é só um override de rede — precisa
+          # ser combinado com o docker-compose.yml oficial do Supabase, clonado
+          # em runtime pelo Deploy.ps1 e fora do repo (.gitignore). Sozinho ele
+          # não é um compose file válido (services sem "image"), então não faz
+          # sentido validá-lo isolado aqui.
+          for f in $(find . -name "docker-compose.yml" -not -path "./01-supabase/docker-compose.yml"); do
             echo "Validando $f"
             docker compose -f "$f" config -q || exit 1
           done
