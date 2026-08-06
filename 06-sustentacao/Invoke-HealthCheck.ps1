@@ -7,16 +7,20 @@
 
 Write-Step "Rodando health-check de todos os serviços"
 
+$envPath = "$PSScriptRoot/../01-supabase/supabase/docker/.env"
+$anonKey = (Get-Content $envPath | Where-Object { $_ -match '^ANON_KEY=' }) -replace '^ANON_KEY=', ''
+
 $checks = @(
-    @{ Name = "Supabase Auth"; Url = "http://localhost:8000/auth/v1/health" },
-    @{ Name = "LocalStack";    Url = "http://localhost:4566/_localstack/health" },
-    @{ Name = "LocalCloud";    Url = "http://localhost:8080" }
+    # Kong exige header 'apikey' em toda rota, inclusive /auth/v1/health — sem ela responde 401.
+    @{ Name = "Supabase Auth"; Url = "http://localhost:8000/auth/v1/health"; Headers = @{ apikey = $anonKey } },
+    @{ Name = "LocalStack";    Url = "http://localhost:4566/_localstack/health"; Headers = @{} },
+    @{ Name = "LocalCloud";    Url = "http://localhost:8090"; Headers = @{} }
 )
 
 $failed = $false
 foreach ($c in $checks) {
     try {
-        Invoke-RestMethod -Uri $c.Url -TimeoutSec 5 | Out-Null
+        Invoke-RestMethod -Uri $c.Url -Headers $c.Headers -TimeoutSec 5 | Out-Null
         Write-Ok "$($c.Name) respondendo"
     } catch {
         Write-Fail "$($c.Name) falhou: $($_.Exception.Message)"

@@ -8,14 +8,13 @@ Demonstrar operação contínua — backup/restore, persistência de estado, log
 
 ```powershell
 $timestamp = Get-Date -Format "yyyyMMdd_HHmmss"
-docker compose exec -T db pg_dump -U postgres --clean --if-exists --no-owner postgres |
+docker exec supabase-db pg_dump -U postgres --clean --if-exists --no-owner postgres |
     Out-File -Encoding utf8 "backups\supabase_$timestamp.sql"
 
-psql --single-transaction --variable ON_ERROR_STOP=1 `
-    --command 'SET session_replication_role = replica' `
-    --file "backups\supabase_20260715.sql" `
-    --dbname "postgres://postgres:SENHA@localhost:5432/postgres"
+Get-Content "backups\supabase_20260715.sql" | docker exec -i supabase-db psql -U postgres
 ```
+(`docker compose exec` exige um `docker-compose.yml` no diretório atual — como o
+container tem nome fixo `supabase-db`, `docker exec` funciona de qualquer pasta.)
 
 **Armadilhas reais a documentar:** objetos pertencem a `supabase_admin` (pode gerar erro de permissão no restore); `session_replication_role = replica` desabilita triggers durante a importação; arquivos de Storage não estão no dump do banco (backup separado); JWT secrets diferentes invalidam tokens antigos.
 
@@ -25,7 +24,7 @@ psql --single-transaction --variable ON_ERROR_STOP=1 `
 localstack state export snapshot.zip
 localstack state import snapshot.zip
 
-docker compose exec localstack awslocal s3api put-bucket-versioning `
+aws --endpoint-url=http://localhost:4566 s3api put-bucket-versioning `
     --bucket app-data --versioning-configuration Status=Enabled
 ```
 

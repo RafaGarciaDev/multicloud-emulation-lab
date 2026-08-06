@@ -6,12 +6,19 @@
 . "$PSScriptRoot/../scripts/Common.ps1"
 $backupPath = Join-Path $env:TEMP "test_backup.sql"
 
-docker compose exec -T db pg_dump -U postgres --clean --if-exists --no-owner postgres |
+Write-Step "Criando tabela de teste com dado antes do backup"
+docker exec supabase-db psql -U postgres -c "DROP TABLE IF EXISTS teste_lab;"
+docker exec supabase-db psql -U postgres -c "CREATE TABLE teste_lab (id serial primary key, valor text);"
+docker exec supabase-db psql -U postgres -c "INSERT INTO teste_lab (valor) VALUES ('dado antes do backup');"
+
+Write-Step "Backup (dump inclui teste_lab)"
+docker exec supabase-db pg_dump -U postgres --clean --if-exists --no-owner postgres |
     Out-File -Encoding utf8 $backupPath
 
-docker compose exec -T db psql -U postgres -c "DROP TABLE IF EXISTS teste_lab;"
-docker compose exec -T db psql -U postgres -c "CREATE TABLE teste_lab (id serial primary key);"
+Write-Step "Simulando perda de dados"
+docker exec supabase-db psql -U postgres -c "DROP TABLE teste_lab;"
 
-Get-Content $backupPath | docker compose exec -T db psql -U postgres
+Write-Step "Restaurando do backup"
+Get-Content $backupPath | docker exec -i supabase-db psql -U postgres
 
 Write-Ok "Backup/restore validado."

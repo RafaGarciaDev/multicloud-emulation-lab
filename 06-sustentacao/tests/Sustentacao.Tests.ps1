@@ -16,13 +16,16 @@ Describe "Etapa 06 - Sustentação" {
             $t.TcpTestSucceeded | Should -BeTrue
         }
         It "LocalCloud responde" {
-            Wait-ForHttp -Url "http://localhost:8080" -TimeoutSeconds 20 | Should -BeTrue
+            # Porta 8090, não 8080 (remapeada na Etapa 04 — 8080 é do cyberlab-zabbix-web
+            # nesta máquina). Falha esperada sob emulação QEMU (ver 04-localcloud/README.md);
+            # não "corrigir" forçando passar.
+            Wait-ForHttp -Url "http://localhost:8090" -TimeoutSeconds 20 | Should -BeTrue
         }
     }
 
     Context "Backup/restore (rode após Test-BackupRestore.ps1)" {
         It "Tabela de teste sobrevive ao ciclo backup->drop->restore" -Skip:(-not $env:CYBERLAB_ASSERT_BACKUP) {
-            $exists = docker compose exec -T db psql -U postgres -tAc "SELECT to_regclass('public.teste_lab');"
+            $exists = docker exec supabase-db psql -U postgres -tAc "SELECT to_regclass('public.teste_lab');"
             $exists.Trim() | Should -Be "teste_lab"
         }
     }
