@@ -15,14 +15,14 @@ Describe "Etapa 05 - Integração & Customização" {
 
     Context "Integração cruzada (rode após Test-Integration.ps1)" {
         It "Objeto de teste aparece no bucket S3 do LocalStack" -Skip:(-not $env:CYBERLAB_ASSERT_INTEGRATION) {
-            $objects = docker compose exec -T localstack awslocal s3 ls s3://app-data/
+            $objects = docker exec multicloud-localstack awslocal s3 ls s3://app-data/ --recursive
             $objects | Should -Match "integration-test.txt"
         }
     }
 
     Context "Seeds das etapas anteriores" {
         It "Azurite tem os containers 'uploads' e 'backups'" {
-            $logs = docker compose logs azurite-init
+            $logs = docker logs multicloud-azurite-azurite-init-1
             $logs | Should -Not -Match "ERROR"
         }
         It "LocalStack tem a tabela 'users' semeada" {

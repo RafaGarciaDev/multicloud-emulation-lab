@@ -17,6 +17,11 @@ Invoke-RestMethod -Method Post `
     -InFile $testFile -ContentType "text/plain"
 
 Write-Step "Confirmando o objeto no LocalStack (bucket S3 real por trás do Storage)"
-docker compose exec -T localstack awslocal s3 ls s3://app-data/ | Select-String "integration-test.txt"
+$found = docker exec multicloud-localstack awslocal s3 ls s3://app-data/ --recursive | Select-String "integration-test.txt"
 
-Write-Ok "Integração Supabase Storage -> LocalStack S3 validada."
+if ($found) {
+    Write-Ok "Integração Supabase Storage -> LocalStack S3 validada."
+} else {
+    Write-Fail "Objeto não apareceu no bucket S3 do LocalStack."
+    exit 1
+}

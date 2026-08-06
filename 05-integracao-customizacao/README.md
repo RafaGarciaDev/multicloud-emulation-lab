@@ -9,13 +9,19 @@ Provar que você sabe adaptar cada serviço às necessidades do projeto e **inte
 Bônus de integração cruzada: em vez do Storage nativo do Supabase, trocamos o backend para S3 — servido pelo LocalStack da Etapa 2.
 
 ```powershell
-# no .env do supabase/docker clonado na Etapa 1:
+# já aplicado via override em 01-supabase/docker-compose.yml (serviço storage):
 # STORAGE_BACKEND=s3
-# STORAGE_S3_BUCKET=app-data
-# STORAGE_S3_ENDPOINT=http://multicloud-localstack:4566
-# STORAGE_S3_FORCE_PATH_STYLE=true
+# GLOBAL_S3_BUCKET=app-data
+# GLOBAL_S3_ENDPOINT=http://multicloud-localstack:4566
+# GLOBAL_S3_FORCE_PATH_STYLE=true
+# AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY=test (credenciais dummy do LocalStack)
+#
+# Nota: os nomes reais das variáveis no storage-api v1.60.4 são GLOBAL_S3_*,
+# não STORAGE_S3_* — texto anterior deste README citava os nomes errados.
 
-docker compose -f supabase/docker/docker-compose.yml -f 01-supabase/docker-compose.yml restart storage
+Push-Location "01-supabase/supabase/docker"
+docker compose -f docker-compose.yml -f ../../docker-compose.yml up -d storage
+Pop-Location
 ```
 
 ## 2. LocalStack — init hooks (já usados na Etapa 2, revisados aqui)
