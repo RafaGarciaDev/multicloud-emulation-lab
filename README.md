@@ -1,6 +1,26 @@
 # MultiCloud Emulation Lab — Índice
 
+[![CI](https://github.com/RafaGarciaDev/multicloud-emulation-lab/actions/workflows/test-lab.yml/badge.svg)](https://github.com/RafaGarciaDev/multicloud-emulation-lab/actions/workflows/test-lab.yml)
+
 Laboratório local de infraestrutura multi-cloud em Docker (Supabase + LocalStack + Azurite + LocalCloud), orquestrado via PowerShell, com testes Pester. Cada etapa é uma pasta com seu próprio README, tem sua própria branch Git, e liga para a anterior/próxima — comece pela Etapa 0 e siga em ordem.
+
+## Status do projeto (atualizado 2026-08-06)
+
+Etapas 01-09 validadas rodando de ponta a ponta, não só no papel — 25/29
+testes Pester passando na suíte completa (as 4 falhas são a mesma limitação
+documentada do LocalCloud, ver Etapa 04), CI verde nos 3 jobs a cada push.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/evidencias/architecture-dark.svg">
+  <img src="docs/evidencias/architecture-light.svg" alt="Diagrama de arquitetura: Supabase self-hosted no centro, conectado por uma integração cruzada real (Storage → S3) ao LocalStack; Azurite e LocalCloud na mesma rede Docker sem integração cruzada; Terraform provisionando via tflocal">
+</picture>
+
+O diferencial deste lab não é subir 4 containers lado a lado — é que o
+Storage do Supabase de fato grava objetos reais no bucket S3 do LocalStack
+(seta destacada acima), e o Terraform provisiona infraestrutura versionada
+contra o mesmo emulador. Cada write-up de etapa documenta os bugs reais
+encontrados ao rodar o scaffold pela primeira vez (não só o "caminho feliz")
+e as limitações honestas de cada emulador — ver especialmente a Etapa 04.
 
 ## Etapas
 

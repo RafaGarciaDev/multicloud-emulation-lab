@@ -2,6 +2,23 @@
 
 > Ajuste nomes, links e números antes de publicar. Sugestão: publique como "documento"/carrossel se tiver os screenshots das dashboards — posts com imagem/documento performam melhor que só texto.
 
+## Imagens prontas para o carrossel (2026-08-06)
+
+6 slides em `docs/evidencias/linkedin/`, prontos pra subir direto no LinkedIn
+(formato carrossel/documento, 1080×1350, sem precisar printar nada):
+
+1. `slide-1.png` — capa (projeto + stack)
+2. `slide-2.png` — diagrama de arquitetura (integração real Storage → S3)
+3. `slide-3.png` — pipeline de CI (antes 100% falhando → agora 3/3 verde)
+4. `slide-4.png` — números (25/29 testes, 9 etapas, 10 tags, 3/3 CI)
+5. `slide-5.png` — terminal real com o resumo da suíte completa de testes
+6. `slide-6.png` — limitações documentadas + link do repositório
+
+Ordem sugerida: suba os 6 na ordem numérica como "documento" (PDF/carrossel).
+Se quiser complementar com prints ao vivo, o candidato mais forte é o
+Supabase Storage → bucket `app-data` do LocalStack lado a lado (a integração
+cruzada real, tema do slide 2).
+
 ---
 
 ## Versão 1 — Foco em jornada técnica
